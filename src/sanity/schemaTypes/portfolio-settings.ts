@@ -1,0 +1,152 @@
+import { CogIcon } from "@sanity/icons/Cog"
+import { defineArrayMember, defineField, defineType } from "sanity"
+
+export const portfolioSettings = defineType({
+  name: "portfolioSettings",
+  title: "Portfolio settings",
+  type: "document",
+  icon: CogIcon,
+  groups: [
+    { name: "identity", title: "Identity", default: true },
+    { name: "sections", title: "Page sections" },
+    { name: "integrations", title: "Contact & integrations" },
+    { name: "seo", title: "SEO" },
+  ],
+  fields: [
+    defineField({
+      name: "name",
+      title: "Full name",
+      type: "string",
+      group: "identity",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "brand",
+      title: "Navigation brand",
+      type: "string",
+      group: "identity",
+    }),
+    defineField({
+      name: "role",
+      title: "Professional role",
+      type: "string",
+      group: "identity",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "headline",
+      title: "Hero introduction",
+      type: "text",
+      rows: 3,
+      group: "identity",
+      validation: (rule) =>
+        rule.max(240).warning("Keep the introduction concise."),
+    }),
+    defineField({
+      name: "bio",
+      title: "About description fallback",
+      type: "text",
+      rows: 5,
+      group: "identity",
+      description:
+        "Used when the About section description has not been filled in yet.",
+    }),
+    defineField({
+      name: "navigation",
+      title: "Navigation",
+      type: "array",
+      group: "sections",
+      of: [defineArrayMember({ type: "navigationItem" })],
+      validation: (rule) => rule.unique(),
+    }),
+    defineField({
+      name: "hero",
+      title: "Hero",
+      type: "heroSection",
+      group: "sections",
+      options: { collapsible: true },
+    }),
+    defineField({
+      name: "about",
+      title: "About",
+      type: "aboutSection",
+      group: "sections",
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: "skills",
+      title: "Skills",
+      type: "skillsSection",
+      group: "sections",
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: "githubSection",
+      title: "GitHub live data",
+      type: "githubSection",
+      group: "sections",
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: "projects",
+      title: "Projects",
+      type: "projectsSection",
+      group: "sections",
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: "experience",
+      title: "Experience",
+      type: "experienceSection",
+      group: "sections",
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: "contact",
+      title: "Contact",
+      type: "contactSection",
+      group: "sections",
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: "footer",
+      title: "Footer",
+      type: "footerSection",
+      group: "sections",
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: "email",
+      title: "Email",
+      type: "string",
+      group: "integrations",
+      validation: (rule) => rule.email(),
+    }),
+    defineField({
+      name: "github",
+      title: "GitHub URL",
+      type: "url",
+      group: "integrations",
+      validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
+    }),
+    defineField({
+      name: "linkedin",
+      title: "LinkedIn URL",
+      type: "url",
+      group: "integrations",
+      validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
+    }),
+    defineField({
+      name: "seo",
+      title: "SEO",
+      type: "seoSettings",
+      group: "seo",
+    }),
+  ],
+  preview: {
+    select: {
+      title: "name",
+      subtitle: "role",
+    },
+  },
+})

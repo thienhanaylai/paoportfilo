@@ -1,0 +1,38 @@
+{
+  "name": "paoportfilo",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "npm@11.12.1",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "npm run typegen",
+    "build": "next build",
+    "postbuild": "node scripts/prepare-standalone.mjs",
+    "start": "node .next/standalone/server.js",
+    "preview": "npm run build && npm run start",
+    "typegen": "sanity schemas extract --force --enforce-required-fields && sanity typegen generate",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@sanity/icons": "^5.2.1",
+    "@sanity/client": "^7.26.2",
+    "@sanity/vision": "^6.11.0",
+    "next": "^16.3.3",
+    "next-sanity": "^13.3.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sanity": "^6.11.0",
+    "styled-components": "^6.1.18"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "oxfmt": "^0.2.0",
+    "postcss": "^8.5.26",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0"
+  }
+}
