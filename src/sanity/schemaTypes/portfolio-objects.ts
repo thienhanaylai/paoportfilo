@@ -188,6 +188,13 @@ export const portfolioProject = defineType({
         rule.max(400).warning("Long text may overflow the project card."),
     }),
     defineField({
+      name: "banner",
+      title: "Banner image",
+      type: "image",
+      options: { hotspot: true },
+      description: "Project banner/screenshot image displayed on the card.",
+    }),
+    defineField({
       name: "technologies",
       title: "Technologies",
       type: "array",

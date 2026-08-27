@@ -18,6 +18,7 @@ export type PortfolioProject = {
   _key: string
   number: string
   name: string
+  bannerUrl?: string
   category: string
   description: string
   technologies: string[]
@@ -460,6 +461,7 @@ export function withDefaults(
           _key: project._key,
           number: project.number ?? String(projectIndex + 1).padStart(2, "0"),
           name: project.name ?? "",
+          bannerUrl: project.banner?.asset?.url ?? undefined,
           category: project.category ?? "",
           description: project.description ?? "",
           technologies: project.technologies ?? [],

@@ -151,18 +151,48 @@ export type PortfolioAction = {
   href?: string;
 };
 
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
 export type PortfolioProject = {
   _type: "portfolioProject";
   number?: string;
   name?: string;
   category?: string;
   description?: string;
+  banner?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
   technologies?: Array<string>;
   links?: Array<
     {
       _key: string;
     } & ProjectLink
   >;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x: number;
+  y: number;
+  height: number;
+  width: number;
 };
 
 export type ProjectLink = {
@@ -226,22 +256,6 @@ export type SanityImageMetadata = {
   thumbHash?: string;
   hasAlpha?: boolean;
   isOpaque?: boolean;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x: number;
-  y: number;
-  height: number;
-  width: number;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
 };
 
 export type SanityFileAsset = {
@@ -322,7 +336,10 @@ export type AllSanitySchemaTypes =
   | HeroSection
   | SectionHeading
   | PortfolioAction
+  | SanityImageAssetReference
   | PortfolioProject
+  | SanityImageCrop
+  | SanityImageHotspot
   | ProjectLink
   | SkillGroup
   | PortfolioFact
@@ -331,8 +348,6 @@ export type AllSanitySchemaTypes =
   | SanityImagePalette
   | SanityImageDimensions
   | SanityImageMetadata
-  | SanityImageHotspot
-  | SanityImageCrop
   | SanityFileAsset
   | SanityAssetSourceData
   | SanityImageAsset
@@ -341,7 +356,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: portfolioSettingsQuery
-// Query: *[_id == "portfolioSettings"][0]{  name,  brand,  role,  headline,  bio,  email,  github,  linkedin,  navigation[]{_key, label, target},  hero{    statusLabel,    greeting,    secondaryRole,    badges,    primaryAction{label, href},    secondaryAction{label, href},    codeFileName,    codeStack  },  about{    heading{label, title, highlightedTitle, description},    facts[]{_key, label, value}  },  skills{    heading{label, title, highlightedTitle, description},    groups[]{_key, title, items}  },  githubSection{    heading{label, title, highlightedTitle, description},    username,    profileLinkLabel,    profileDataLabel,    loadingMessage,    errorMessage,    repositoryCountLabel,    followersLabel,    starsLabel,    readmeStatsLabel,    readmeStatsDescription,    repositoryFallback,    readmeFallback,    featuredRepositories  },  projects{    heading{label, title, highlightedTitle, description},    projects[]{      _key,      number,      name,      category,      description,      technologies,      links[]{_key, label, href, icon}    }  },  experience{    heading{label, title, highlightedTitle, description},    statusLabel,    positionTitle,    highlights  },  contact{    label,    title,    highlightedTitle,    description,    actionLabel,    missingEmailLabel,    missingLinkedinLabel  },  footer{tagline, copyright},  seo{title, description, keywords}}
+// Query: *[_id == "portfolioSettings"][0]{  name,  brand,  role,  headline,  bio,  email,  github,  linkedin,  navigation[]{_key, label, target},  hero{    statusLabel,    greeting,    secondaryRole,    badges,    primaryAction{label, href},    secondaryAction{label, href},    codeFileName,    codeStack  },  about{    heading{label, title, highlightedTitle, description},    facts[]{_key, label, value}  },  skills{    heading{label, title, highlightedTitle, description},    groups[]{_key, title, items}  },  githubSection{    heading{label, title, highlightedTitle, description},    username,    profileLinkLabel,    profileDataLabel,    loadingMessage,    errorMessage,    repositoryCountLabel,    followersLabel,    starsLabel,    readmeStatsLabel,    readmeStatsDescription,    repositoryFallback,    readmeFallback,    featuredRepositories  },  projects{    heading{label, title, highlightedTitle, description},    projects[]{      _key,      number,      name,      banner{asset->{url}},      category,      description,      technologies,      links[]{_key, label, href, icon}    }  },  experience{    heading{label, title, highlightedTitle, description},    statusLabel,    positionTitle,    highlights  },  contact{    label,    title,    highlightedTitle,    description,    actionLabel,    missingEmailLabel,    missingLinkedinLabel  },  footer{tagline, copyright},  seo{title, description, keywords}}
 export type PortfolioSettingsQueryResult =
   | {
       name: null;
@@ -452,6 +467,11 @@ export type PortfolioSettingsQueryResult =
           _key: string;
           number: string | null;
           name: string | null;
+          banner: {
+            asset: {
+              url: string;
+            } | null;
+          } | null;
           category: string | null;
           description: string | null;
           technologies: Array<string> | null;
@@ -499,6 +519,6 @@ export type PortfolioSettingsQueryResult =
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '*[_id == "portfolioSettings"][0]{\n  name,\n  brand,\n  role,\n  headline,\n  bio,\n  email,\n  github,\n  linkedin,\n  navigation[]{_key, label, target},\n  hero{\n    statusLabel,\n    greeting,\n    secondaryRole,\n    badges,\n    primaryAction{label, href},\n    secondaryAction{label, href},\n    codeFileName,\n    codeStack\n  },\n  about{\n    heading{label, title, highlightedTitle, description},\n    facts[]{_key, label, value}\n  },\n  skills{\n    heading{label, title, highlightedTitle, description},\n    groups[]{_key, title, items}\n  },\n  githubSection{\n    heading{label, title, highlightedTitle, description},\n    username,\n    profileLinkLabel,\n    profileDataLabel,\n    loadingMessage,\n    errorMessage,\n    repositoryCountLabel,\n    followersLabel,\n    starsLabel,\n    readmeStatsLabel,\n    readmeStatsDescription,\n    repositoryFallback,\n    readmeFallback,\n    featuredRepositories\n  },\n  projects{\n    heading{label, title, highlightedTitle, description},\n    projects[]{\n      _key,\n      number,\n      name,\n      category,\n      description,\n      technologies,\n      links[]{_key, label, href, icon}\n    }\n  },\n  experience{\n    heading{label, title, highlightedTitle, description},\n    statusLabel,\n    positionTitle,\n    highlights\n  },\n  contact{\n    label,\n    title,\n    highlightedTitle,\n    description,\n    actionLabel,\n    missingEmailLabel,\n    missingLinkedinLabel\n  },\n  footer{tagline, copyright},\n  seo{title, description, keywords}\n}': PortfolioSettingsQueryResult;
+    '*[_id == "portfolioSettings"][0]{\n  name,\n  brand,\n  role,\n  headline,\n  bio,\n  email,\n  github,\n  linkedin,\n  navigation[]{_key, label, target},\n  hero{\n    statusLabel,\n    greeting,\n    secondaryRole,\n    badges,\n    primaryAction{label, href},\n    secondaryAction{label, href},\n    codeFileName,\n    codeStack\n  },\n  about{\n    heading{label, title, highlightedTitle, description},\n    facts[]{_key, label, value}\n  },\n  skills{\n    heading{label, title, highlightedTitle, description},\n    groups[]{_key, title, items}\n  },\n  githubSection{\n    heading{label, title, highlightedTitle, description},\n    username,\n    profileLinkLabel,\n    profileDataLabel,\n    loadingMessage,\n    errorMessage,\n    repositoryCountLabel,\n    followersLabel,\n    starsLabel,\n    readmeStatsLabel,\n    readmeStatsDescription,\n    repositoryFallback,\n    readmeFallback,\n    featuredRepositories\n  },\n  projects{\n    heading{label, title, highlightedTitle, description},\n    projects[]{\n      _key,\n      number,\n      name,\n      banner{asset->{url}},\n      category,\n      description,\n      technologies,\n      links[]{_key, label, href, icon}\n    }\n  },\n  experience{\n    heading{label, title, highlightedTitle, description},\n    statusLabel,\n    positionTitle,\n    highlights\n  },\n  contact{\n    label,\n    title,\n    highlightedTitle,\n    description,\n    actionLabel,\n    missingEmailLabel,\n    missingLinkedinLabel\n  },\n  footer{tagline, copyright},\n  seo{title, description, keywords}\n}': PortfolioSettingsQueryResult;
   }
 }

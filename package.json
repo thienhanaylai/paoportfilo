@@ -12,7 +12,8 @@
     "start": "node .next/standalone/server.js",
     "preview": "npm run build && npm run start",
     "typegen": "sanity schemas extract --force --enforce-required-fields && sanity typegen generate",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "seed": "node scripts/seed-sanity.mjs"
   },
   "dependencies": {
     "@sanity/icons": "^5.2.1",

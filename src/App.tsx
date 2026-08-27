@@ -299,12 +299,21 @@ function ProjectCard({ project }: { project: PortfolioProject }) {
     <article className="project-card">
       <div className={`project-preview ${project.className}`}>
         <span>{project.number}</span>
-        <div className="preview-window">
-          <i />
-          <i />
-          <i />
-          <b />
-        </div>
+        {project.bannerUrl ? (
+          <img
+            className="project-banner"
+            src={project.bannerUrl}
+            alt={`${project.name} banner`}
+            loading="lazy"
+          />
+        ) : (
+          <div className="preview-window">
+            <i />
+            <i />
+            <i />
+            <b />
+          </div>
+        )}
       </div>
       <div className="project-content">
         <p className="project-category">{project.category}</p>
@@ -347,6 +356,12 @@ type Repository = {
   language: string | null
   updated_at: string
 }
+type GitHubEvent = {
+  type: string
+  created_at: string
+  payload: { commits?: Array<{ sha: string }> }
+}
+type ContributionDay = { date: string; count: number; level?: number }
 function decodeReadme(content: string) {
   try {
     return decodeURIComponent(
@@ -370,6 +385,8 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
   const [repos, setRepos] = useState<Repository[]>([])
   const [readmes, setReadmes] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
+  const [contribDays, setContribDays] = useState<ContributionDay[]>([])
+  const [totalCommits, setTotalCommits] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
     const get = async () => {
@@ -401,6 +418,68 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
           }),
         )
         setReadmes(Object.fromEntries(entries))
+
+        /* Contribution calendar matching the GitHub profile graph (last year) */
+        try {
+          const res = await fetch(
+            `https://github-contributions-api.jogruber.de/v4/${content.username}?y=last`,
+            { signal: controller.signal },
+          )
+          if (!res.ok) throw new Error("Contributions API unavailable")
+          const data = (await res.json()) as {
+            total: { lastYear: number }
+            contributions: ContributionDay[]
+          }
+          setContribDays(data.contributions)
+          setTotalCommits(data.total.lastYear)
+        } catch {
+          /* Fallback: events API (last ~90 days, up to 300 events) */
+          try {
+            const eventPages = await Promise.all(
+              [1, 2, 3].map((page) =>
+                fetch(
+                  `https://api.github.com/users/${content.username}/events?per_page=100&page=${page}`,
+                  { signal: controller.signal },
+                ).then((r) => (r.ok ? r.json() : []))
+              ),
+            )
+            const allEvents = (eventPages as GitHubEvent[][]).flat()
+            const dayMap: Record<string, number> = {}
+            let commits = 0
+            for (const evt of allEvents) {
+              if (evt.type === "PushEvent" && evt.payload.commits) {
+                const day = evt.created_at.slice(0, 10)
+                const count = evt.payload.commits.length
+                dayMap[day] = (dayMap[day] || 0) + count
+                commits += count
+              }
+            }
+            const days: ContributionDay[] = []
+            const today = new Date()
+            for (let i = 83; i >= 0; i--) {
+              const d = new Date(today)
+              d.setDate(d.getDate() - i)
+              const key = d.toISOString().slice(0, 10)
+              days.push({ date: key, count: dayMap[key] || 0 })
+            }
+            const maxCount = Math.max(...days.map((d) => d.count), 1)
+            for (const d of days) {
+              d.level =
+                d.count === 0
+                  ? 0
+                  : d.count <= maxCount * 0.25
+                    ? 1
+                    : d.count <= maxCount * 0.5
+                      ? 2
+                      : d.count <= maxCount * 0.75
+                        ? 3
+                        : 4
+            }
+            setContribDays(days)
+            setTotalCommits(commits)
+          } catch { /* contribution data is optional */ }
+        }
+
         setStatus("ready")
       } catch (error) {
         if (!controller.signal.aborted) setStatus("error")
@@ -475,10 +554,92 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
                 <p className="section-tag">{content.readmeStatsLabel}</p>
                 <p>{content.readmeStatsDescription}</p>
               </div>
-              <img
-                src={`https://github-readme-stats.vercel.app/api?username=${encodeURIComponent(content.username)}&show_icons=true&hide_border=true&bg_color=00000000&title_color=7068df&text_color=9b9ca5&icon_color=7068df&rank_icon=github`}
-                alt={`GitHub profile statistics for ${content.username}`}
-              />
+              <div className="github-stats-card">
+                <div className="github-stats-grid">
+                  <div className="github-stats-item">
+                    <span className="github-stats-value">{stats.public_repos}</span>
+                    <span className="github-stats-label">Repos</span>
+                  </div>
+                  <div className="github-stats-item">
+                    <span className="github-stats-value">{totalStars}</span>
+                    <span className="github-stats-label">Stars</span>
+                  </div>
+                  <div className="github-stats-item">
+                    <span className="github-stats-value">{stats.followers}</span>
+                    <span className="github-stats-label">Followers</span>
+                  </div>
+                  <div className="github-stats-item">
+                    <span className="github-stats-value">{stats.following}</span>
+                    <span className="github-stats-label">Following</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="github-graphs">
+              {(() => {
+                const langMap: Record<string, number> = {}
+                for (const repo of repos) {
+                  if (repo.language) langMap[repo.language] = (langMap[repo.language] || 0) + 1
+                }
+                const sorted = Object.entries(langMap).sort(([,a],[,b]) => b - a).slice(0, 5)
+                const max = sorted[0]?.[1] ?? 1
+                return sorted.length > 0 ? (
+                  <div className="github-langs">
+                    <p className="github-langs-title">Top Languages</p>
+                    {sorted.map(([lang, count]) => (
+                      <div className="github-lang-row" key={lang}>
+                        <span className="github-lang-name">{lang}</span>
+                        <div className="github-lang-bar">
+                          <div className="github-lang-fill" style={{width: `${(count / max) * 100}%`}} />
+                        </div>
+                        <span className="github-lang-count">{count}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null
+              })()}
+              <div className="github-contributions">
+                <div className="github-contrib-header">
+                  <p className="github-langs-title">Contributions</p>
+                  <span className="github-contrib-total">
+                    {totalCommits}{" "}
+                    {contribDays.length > 90 ? "in the last year" : "in the last 12 weeks"}
+                  </span>
+                </div>
+                <div className="github-heatmap">
+                  {(() => {
+                    const cells: Array<ContributionDay | null> = []
+                    if (contribDays.length > 0) {
+                      const padStart = new Date(
+                        `${contribDays[0].date}T00:00:00Z`,
+                      ).getUTCDay()
+                      for (let i = 0; i < padStart; i++) cells.push(null)
+                      cells.push(...contribDays)
+                      while (cells.length % 7 !== 0) cells.push(null)
+                    }
+                    return cells.map((cell, i) =>
+                      cell ? (
+                        <div
+                          key={cell.date}
+                          className={`github-heatmap-cell level-${cell.level ?? 0}`}
+                          title={`${cell.date}: ${cell.count} contribution${cell.count !== 1 ? "s" : ""}`}
+                        />
+                      ) : (
+                        <div key={`pad-${i}`} className="github-heatmap-cell empty" />
+                      ),
+                    )
+                  })()}
+                </div>
+                <div className="github-heatmap-legend">
+                  <span>Less</span>
+                  <div className="github-heatmap-cell level-0" />
+                  <div className="github-heatmap-cell level-1" />
+                  <div className="github-heatmap-cell level-2" />
+                  <div className="github-heatmap-cell level-3" />
+                  <div className="github-heatmap-cell level-4" />
+                  <span>More</span>
+                </div>
+              </div>
             </div>
             <div className="github-repos">
               {featured.map((repo) => (

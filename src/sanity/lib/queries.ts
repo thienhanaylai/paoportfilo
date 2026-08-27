@@ -51,6 +51,7 @@ export const portfolioSettingsQuery =
       _key,
       number,
       name,
+      banner{asset->{url}},
       category,
       description,
       technologies,
