@@ -1,14 +1,10 @@
-"use client"
+"use client";
 
-import { useEffect, useState, type ReactNode } from "react"
-import ReactBitsBackground from "./components/ReactBitsBackground"
-import type {
-  PortfolioProject,
-  PortfolioSettings,
-  SectionHeading,
-} from "./portfolio-settings"
+import { useEffect, useState, type ReactNode } from "react";
+import ReactBitsBackground from "./components/ReactBitsBackground";
+import type { PortfolioProject, PortfolioSettings, SectionHeading } from "./portfolio-settings";
 
-type IconName = "github" | "linkedin" | "arrow" | "mail" | "sun" | "moon" | "menu" | "close" | "external"
+type IconName = "github" | "linkedin" | "arrow" | "mail" | "sun" | "moon" | "menu" | "close" | "external";
 function Icon({ name, size = 17 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
     github: (
@@ -32,9 +28,7 @@ function Icon({ name, size = 17 }: { name: IconName; size?: number }) {
         <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
       </>
     ),
-    moon: (
-      <path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.5 8.5 0 1 0 20.4 15.2Z" />
-    ),
+    moon: <path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.5 8.5 0 1 0 20.4 15.2Z" />,
     menu: <path d="M4 7h16M4 12h16M4 17h16" />,
     close: <path d="m6 6 12 12M18 6 6 18" />,
     external: (
@@ -44,7 +38,7 @@ function Icon({ name, size = 17 }: { name: IconName; size?: number }) {
         <path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5" />
       </>
     ),
-  }
+  };
   return (
     <svg
       width={size}
@@ -58,16 +52,10 @@ function Icon({ name, size = 17 }: { name: IconName; size?: number }) {
     >
       {paths[name]}
     </svg>
-  )
+  );
 }
-function Reveal({
-  children,
-  className = "",
-}: {
-  children: ReactNode
-  className?: string
-}) {
-  return <div className={`reveal ${className}`}>{children}</div>
+function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`reveal ${className}`}>{children}</div>;
 }
 
 function SectionTitle({ heading }: { heading: SectionHeading }) {
@@ -87,37 +75,28 @@ function SectionTitle({ heading }: { heading: SectionHeading }) {
         {heading.description && <p>{heading.description}</p>}
       </div>
     </>
-  )
+  );
 }
 
-function Navbar({
-  settings,
-  dark,
-  setDark,
-}: {
-  settings: PortfolioSettings
-  dark: boolean
-  setDark: (value: boolean) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const [active, setActive] = useState("home")
+function Navbar({ settings, dark, setDark }: { settings: PortfolioSettings; dark: boolean; setDark: (value: boolean) => void }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("home");
   useEffect(() => {
     const onScroll = () => {
-      let current = "home"
-      document.querySelectorAll("section[id]").forEach((section) => {
-        if (window.scrollY >= (section as HTMLElement).offsetTop - 120)
-          current = section.id
-      })
-      setActive(current)
-    }
-    window.addEventListener("scroll", onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+      let current = "home";
+      document.querySelectorAll("section[id]").forEach(section => {
+        if (window.scrollY >= (section as HTMLElement).offsetTop - 120) current = section.id;
+      });
+      setActive(current);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const go = (target: string) => {
-    document.getElementById(target)?.scrollIntoView({ behavior: "smooth" })
-    setOpen(false)
-  }
+    document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
+    setOpen(false);
+  };
   return (
     <header className="nav-wrap">
       <nav className="nav shell">
@@ -126,36 +105,24 @@ function Navbar({
           <span>.</span>
         </button>
         <div className="nav-links">
-          {settings.navigation.map((item) => (
-            <button
-              className={active === item.target ? "active" : ""}
-              onClick={() => go(item.target)}
-              key={item._key}
-            >
+          {settings.navigation.map(item => (
+            <button className={active === item.target ? "active" : ""} onClick={() => go(item.target)} key={item._key}>
               {item.label}
             </button>
           ))}
         </div>
         <div className="nav-actions">
-          <button
-            className="icon-button"
-            onClick={() => setDark(!dark)}
-            aria-label="Toggle mode"
-          >
+          <button className="icon-button" onClick={() => setDark(!dark)} aria-label="Toggle mode">
             <Icon name={dark ? "sun" : "moon"} />
           </button>
-          <button
-            className="icon-button mobile-menu"
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle menu"
-          >
+          <button className="icon-button mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle menu">
             <Icon name={open ? "close" : "menu"} />
           </button>
         </div>
       </nav>
       {open && (
         <div className="mobile-nav">
-          {settings.navigation.map((item) => (
+          {settings.navigation.map(item => (
             <button onClick={() => go(item.target)} key={item._key}>
               {item.label}
             </button>
@@ -163,12 +130,11 @@ function Navbar({
         </div>
       )}
     </header>
-  )
+  );
 }
 function Hero({ settings }: { settings: PortfolioSettings }) {
-  const nameParts = settings.name.split(" ")
-  const first = nameParts.slice(0, -1).join(" ") || settings.name
-  const last = nameParts.at(-1) || ""
+  const nameParts = settings.name.split(" ");
+
   return (
     <section id="home" className="hero shell">
       <Reveal>
@@ -176,15 +142,13 @@ function Hero({ settings }: { settings: PortfolioSettings }) {
           <i /> {settings.hero.statusLabel}
         </p>
         <p className="hello">{settings.hero.greeting}</p>
-        <h1>
-          {first} <em>{last}</em>
-        </h1>
+        <h1>{nameParts}</h1>
         <p className="hero-role">
           {settings.role} <span>/ {settings.hero.secondaryRole}</span>
         </p>
         <p className="hero-text">{settings.headline}</p>
         <div className="badges">
-          {settings.hero.badges.map((item) => (
+          {settings.hero.badges.map(item => (
             <span key={item}>{item}</span>
           ))}
         </div>
@@ -192,30 +156,18 @@ function Hero({ settings }: { settings: PortfolioSettings }) {
           <a className="button primary" href={settings.hero.primaryAction.href}>
             {settings.hero.primaryAction.label} <Icon name="arrow" />
           </a>
-          <a
-            className="button secondary"
-            href={settings.hero.secondaryAction.href}
-          >
+          <a className="button secondary" href={settings.hero.secondaryAction.href}>
             {settings.hero.secondaryAction.label}
           </a>
         </div>
         <div className="socials">
-          <a
-            href={settings.github}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub"
-          >
+          <a href={settings.github} target="_blank" rel="noreferrer" aria-label="GitHub">
             <Icon name="github" />
           </a>
           <a
             className="placeholder-social"
             href={settings.linkedin || undefined}
-            title={
-              settings.linkedin
-                ? "LinkedIn"
-                : "Add LinkedIn URL in Sanity Studio"
-            }
+            title={settings.linkedin ? "LinkedIn" : "Add LinkedIn URL in Sanity Studio"}
             aria-label="LinkedIn"
           >
             <Icon name="linkedin" />
@@ -233,13 +185,8 @@ function Hero({ settings }: { settings: PortfolioSettings }) {
           <pre>
             <code>
               <span>const</span> developer = {"{"}
-              {`\n`} name: <i>&quot;{settings.name}&quot;</i>,{`\n`} role:{" "}
-              <i>&quot;{settings.role}&quot;</i>,{`\n`} stack: [{`\n`}{" "}
-              <i>
-                {settings.hero.codeStack
-                  .map((item) => `"${item}"`)
-                  .join(",\n ")}
-              </i>
+              {`\n`} name: <i>&quot;{settings.name}&quot;</i>,{`\n`} role: <i>&quot;{settings.role}&quot;</i>,{`\n`} stack: [
+              {`\n`} <i>{settings.hero.codeStack.map(item => `"${item}"`).join(",\n ")}</i>
               {`\n`} ]{`\n`}
               {"}"};
             </code>
@@ -247,7 +194,7 @@ function Hero({ settings }: { settings: PortfolioSettings }) {
         </div>
       </Reveal>
     </section>
-  )
+  );
 }
 function About({ settings }: { settings: PortfolioSettings }) {
   return (
@@ -257,7 +204,7 @@ function About({ settings }: { settings: PortfolioSettings }) {
       </Reveal>
       <Reveal>
         <dl className="facts">
-          {settings.about.facts.map((fact) => (
+          {settings.about.facts.map(fact => (
             <div key={fact._key}>
               <dt>{fact.label}</dt>
               <dd>{fact.value}</dd>
@@ -266,7 +213,7 @@ function About({ settings }: { settings: PortfolioSettings }) {
         </dl>
       </Reveal>
     </section>
-  )
+  );
 }
 function Skills({ settings }: { settings: PortfolioSettings }) {
   return (
@@ -275,12 +222,12 @@ function Skills({ settings }: { settings: PortfolioSettings }) {
         <SectionTitle heading={settings.skills.heading} />
       </Reveal>
       <div className="skills-grid">
-        {settings.skills.groups.map((group) => (
+        {settings.skills.groups.map(group => (
           <Reveal key={group._key}>
             <article className="skill-group">
               <h3>{group.title}</h3>
               <div>
-                {group.items.map((item) => (
+                {group.items.map(item => (
                   <span className="skill" key={item}>
                     <i>{item.charAt(0)}</i>
                     {item}
@@ -292,7 +239,7 @@ function Skills({ settings }: { settings: PortfolioSettings }) {
         ))}
       </div>
     </section>
-  )
+  );
 }
 function ProjectCard({ project }: { project: PortfolioProject }) {
   return (
@@ -300,12 +247,7 @@ function ProjectCard({ project }: { project: PortfolioProject }) {
       <div className={`project-preview ${project.className}`}>
         <span>{project.number}</span>
         {project.bannerUrl ? (
-          <img
-            className="project-banner"
-            src={project.bannerUrl}
-            alt={`${project.name} banner`}
-            loading="lazy"
-          />
+          <img className="project-banner" src={project.bannerUrl} alt={`${project.name} banner`} loading="lazy" />
         ) : (
           <div className="preview-window">
             <i />
@@ -320,149 +262,135 @@ function ProjectCard({ project }: { project: PortfolioProject }) {
         <h3>{project.name}</h3>
         <p>{project.description}</p>
         <div className="badges">
-          {project.technologies.map((tag) => (
+          {project.technologies.map(tag => (
             <span key={tag}>{tag}</span>
           ))}
         </div>
         <div className="project-links">
-          {project.links.map((link) => (
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              key={link._key}
-            >
+          {project.links.map(link => (
+            <a href={link.href} target="_blank" rel="noreferrer" key={link._key}>
               {link.label} <Icon name={link.icon} size={14} />
             </a>
           ))}
         </div>
       </div>
     </article>
-  )
+  );
 }
 
 type GitHubStats = {
-  public_repos: number
-  followers: number
-  following: number
-  avatar_url: string
-  updated_at: string
-}
+  public_repos: number;
+  followers: number;
+  following: number;
+  avatar_url: string;
+  updated_at: string;
+};
 type Repository = {
-  name: string
-  html_url: string
-  description: string | null
-  stargazers_count: number
-  language: string | null
-  updated_at: string
-}
+  name: string;
+  html_url: string;
+  description: string | null;
+  stargazers_count: number;
+  language: string | null;
+  updated_at: string;
+};
 type GitHubEvent = {
-  type: string
-  created_at: string
-  payload: { commits?: Array<{ sha: string }> }
-}
-type ContributionDay = { date: string; count: number; level?: number }
+  type: string;
+  created_at: string;
+  payload: { commits?: Array<{ sha: string }> };
+};
+type ContributionDay = { date: string; count: number; level?: number };
 function decodeReadme(content: string) {
   try {
     return decodeURIComponent(
       Array.prototype.map
-        .call(
-          atob(content.replace(/\n/g, "")),
-          (char: string) =>
-            `%${`00${char.charCodeAt(0).toString(16)}`.slice(-2)}`,
-        )
+        .call(atob(content.replace(/\n/g, "")), (char: string) => `%${`00${char.charCodeAt(0).toString(16)}`.slice(-2)}`)
         .join(""),
-    )
+    );
   } catch {
-    return ""
+    return "";
   }
 }
 function GitHubLive({ settings }: { settings: PortfolioSettings }) {
-  const content = settings.githubSection
-  const profileUrl = `https://github.com/${content.username}`
-  const featuredRepositoryKey = content.featuredRepositories.join(",")
-  const [stats, setStats] = useState<GitHubStats | null>(null)
-  const [repos, setRepos] = useState<Repository[]>([])
-  const [readmes, setReadmes] = useState<Record<string, string>>({})
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
-  const [contribDays, setContribDays] = useState<ContributionDay[]>([])
-  const [totalCommits, setTotalCommits] = useState(0)
+  const content = settings.githubSection;
+  const profileUrl = `https://github.com/${content.username}`;
+  const featuredRepositoryKey = content.featuredRepositories.join(",");
+  const [stats, setStats] = useState<GitHubStats | null>(null);
+  const [repos, setRepos] = useState<Repository[]>([]);
+  const [readmes, setReadmes] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [contribDays, setContribDays] = useState<ContributionDay[]>([]);
+  const [totalCommits, setTotalCommits] = useState(0);
   useEffect(() => {
-    const controller = new AbortController()
+    const controller = new AbortController();
     const get = async () => {
       try {
         const [profile, repositories] = await Promise.all([
           fetch(`https://api.github.com/users/${content.username}`, {
             signal: controller.signal,
           }),
-          fetch(
-            `https://api.github.com/users/${content.username}/repos?per_page=100&sort=updated`,
-            { signal: controller.signal },
-          ),
-        ])
-        if (!profile.ok || !repositories.ok)
-          throw new Error("GitHub API unavailable")
-        const user = (await profile.json()) as GitHubStats
-        const repoList = (await repositories.json()) as Repository[]
-        setStats(user)
-        setRepos(repoList)
-        const entries = await Promise.all(
-          content.featuredRepositories.map(async (name) => {
-            const res = await fetch(
-              `https://api.github.com/repos/${content.username}/${name}/readme`,
-              { signal: controller.signal },
-            )
-            if (!res.ok) return [name, ""] as const
-            const data = (await res.json()) as { content: string }
-            return [name, decodeReadme(data.content)] as const
+          fetch(`https://api.github.com/users/${content.username}/repos?per_page=100&sort=updated`, {
+            signal: controller.signal,
           }),
-        )
-        setReadmes(Object.fromEntries(entries))
+        ]);
+        if (!profile.ok || !repositories.ok) throw new Error("GitHub API unavailable");
+        const user = (await profile.json()) as GitHubStats;
+        const repoList = (await repositories.json()) as Repository[];
+        setStats(user);
+        setRepos(repoList);
+        const entries = await Promise.all(
+          content.featuredRepositories.map(async name => {
+            const res = await fetch(`https://api.github.com/repos/${content.username}/${name}/readme`, {
+              signal: controller.signal,
+            });
+            if (!res.ok) return [name, ""] as const;
+            const data = (await res.json()) as { content: string };
+            return [name, decodeReadme(data.content)] as const;
+          }),
+        );
+        setReadmes(Object.fromEntries(entries));
 
         /* Contribution calendar matching the GitHub profile graph (last year) */
         try {
-          const res = await fetch(
-            `https://github-contributions-api.jogruber.de/v4/${content.username}?y=last`,
-            { signal: controller.signal },
-          )
-          if (!res.ok) throw new Error("Contributions API unavailable")
+          const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${content.username}?y=last`, {
+            signal: controller.signal,
+          });
+          if (!res.ok) throw new Error("Contributions API unavailable");
           const data = (await res.json()) as {
-            total: { lastYear: number }
-            contributions: ContributionDay[]
-          }
-          setContribDays(data.contributions)
-          setTotalCommits(data.total.lastYear)
+            total: { lastYear: number };
+            contributions: ContributionDay[];
+          };
+          setContribDays(data.contributions);
+          setTotalCommits(data.total.lastYear);
         } catch {
           /* Fallback: events API (last ~90 days, up to 300 events) */
           try {
             const eventPages = await Promise.all(
-              [1, 2, 3].map((page) =>
-                fetch(
-                  `https://api.github.com/users/${content.username}/events?per_page=100&page=${page}`,
-                  { signal: controller.signal },
-                ).then((r) => (r.ok ? r.json() : []))
+              [1, 2, 3].map(page =>
+                fetch(`https://api.github.com/users/${content.username}/events?per_page=100&page=${page}`, {
+                  signal: controller.signal,
+                }).then(r => (r.ok ? r.json() : [])),
               ),
-            )
-            const allEvents = (eventPages as GitHubEvent[][]).flat()
-            const dayMap: Record<string, number> = {}
-            let commits = 0
+            );
+            const allEvents = (eventPages as GitHubEvent[][]).flat();
+            const dayMap: Record<string, number> = {};
+            let commits = 0;
             for (const evt of allEvents) {
               if (evt.type === "PushEvent" && evt.payload.commits) {
-                const day = evt.created_at.slice(0, 10)
-                const count = evt.payload.commits.length
-                dayMap[day] = (dayMap[day] || 0) + count
-                commits += count
+                const day = evt.created_at.slice(0, 10);
+                const count = evt.payload.commits.length;
+                dayMap[day] = (dayMap[day] || 0) + count;
+                commits += count;
               }
             }
-            const days: ContributionDay[] = []
-            const today = new Date()
+            const days: ContributionDay[] = [];
+            const today = new Date();
             for (let i = 83; i >= 0; i--) {
-              const d = new Date(today)
-              d.setDate(d.getDate() - i)
-              const key = d.toISOString().slice(0, 10)
-              days.push({ date: key, count: dayMap[key] || 0 })
+              const d = new Date(today);
+              d.setDate(d.getDate() - i);
+              const key = d.toISOString().slice(0, 10);
+              days.push({ date: key, count: dayMap[key] || 0 });
             }
-            const maxCount = Math.max(...days.map((d) => d.count), 1)
+            const maxCount = Math.max(...days.map(d => d.count), 1);
             for (const d of days) {
               d.level =
                 d.count === 0
@@ -473,28 +401,27 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
                       ? 2
                       : d.count <= maxCount * 0.75
                         ? 3
-                        : 4
+                        : 4;
             }
-            setContribDays(days)
-            setTotalCommits(commits)
-          } catch { /* contribution data is optional */ }
+            setContribDays(days);
+            setTotalCommits(commits);
+          } catch {
+            /* contribution data is optional */
+          }
         }
 
-        setStatus("ready")
+        setStatus("ready");
       } catch (error) {
-        if (!controller.signal.aborted) setStatus("error")
+        if (!controller.signal.aborted) setStatus("error");
       }
-    }
-    get()
-    return () => controller.abort()
-  }, [content.username, featuredRepositoryKey])
-  const totalStars = repos.reduce(
-    (total, repo) => total + repo.stargazers_count,
-    0,
-  )
+    };
+    get();
+    return () => controller.abort();
+  }, [content.username, featuredRepositoryKey]);
+  const totalStars = repos.reduce((total, repo) => total + repo.stargazers_count, 0);
   const featured = content.featuredRepositories
-    .map((name) => repos.find((repo) => repo.name === name))
-    .filter((repo): repo is Repository => Boolean(repo))
+    .map(name => repos.find(repo => repo.name === name))
+    .filter((repo): repo is Repository => Boolean(repo));
   return (
     <section className="github-live shell" aria-label="GitHub live activity">
       <Reveal>
@@ -515,9 +442,7 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
             {content.profileLinkLabel} <Icon name="external" size={15} />
           </a>
         </div>
-        {status === "loading" && (
-          <p className="github-state">{content.loadingMessage}</p>
-        )}
+        {status === "loading" && <p className="github-state">{content.loadingMessage}</p>}
         {status === "error" && (
           <p className="github-state">
             {content.errorMessage}{" "}
@@ -529,10 +454,7 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
         {status === "ready" && stats && (
           <>
             <div className="github-profile">
-              <img
-                src={stats.avatar_url}
-                alt={`GitHub avatar of ${settings.name}`}
-              />
+              <img src={stats.avatar_url} alt={`GitHub avatar of ${settings.name}`} />
               <div>
                 <strong>@{content.username}</strong>
                 <span>{content.profileDataLabel}</span>
@@ -577,12 +499,14 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
             </div>
             <div className="github-graphs">
               {(() => {
-                const langMap: Record<string, number> = {}
+                const langMap: Record<string, number> = {};
                 for (const repo of repos) {
-                  if (repo.language) langMap[repo.language] = (langMap[repo.language] || 0) + 1
+                  if (repo.language) langMap[repo.language] = (langMap[repo.language] || 0) + 1;
                 }
-                const sorted = Object.entries(langMap).sort(([,a],[,b]) => b - a).slice(0, 5)
-                const max = sorted[0]?.[1] ?? 1
+                const sorted = Object.entries(langMap)
+                  .sort(([, a], [, b]) => b - a)
+                  .slice(0, 5);
+                const max = sorted[0]?.[1] ?? 1;
                 return sorted.length > 0 ? (
                   <div className="github-langs">
                     <p className="github-langs-title">Top Languages</p>
@@ -590,32 +514,29 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
                       <div className="github-lang-row" key={lang}>
                         <span className="github-lang-name">{lang}</span>
                         <div className="github-lang-bar">
-                          <div className="github-lang-fill" style={{width: `${(count / max) * 100}%`}} />
+                          <div className="github-lang-fill" style={{ width: `${(count / max) * 100}%` }} />
                         </div>
                         <span className="github-lang-count">{count}</span>
                       </div>
                     ))}
                   </div>
-                ) : null
+                ) : null;
               })()}
               <div className="github-contributions">
                 <div className="github-contrib-header">
                   <p className="github-langs-title">Contributions</p>
                   <span className="github-contrib-total">
-                    {totalCommits}{" "}
-                    {contribDays.length > 90 ? "in the last year" : "in the last 12 weeks"}
+                    {totalCommits} {contribDays.length > 90 ? "in the last year" : "in the last 12 weeks"}
                   </span>
                 </div>
                 <div className="github-heatmap">
                   {(() => {
-                    const cells: Array<ContributionDay | null> = []
+                    const cells: Array<ContributionDay | null> = [];
                     if (contribDays.length > 0) {
-                      const padStart = new Date(
-                        `${contribDays[0].date}T00:00:00Z`,
-                      ).getUTCDay()
-                      for (let i = 0; i < padStart; i++) cells.push(null)
-                      cells.push(...contribDays)
-                      while (cells.length % 7 !== 0) cells.push(null)
+                      const padStart = new Date(`${contribDays[0].date}T00:00:00Z`).getUTCDay();
+                      for (let i = 0; i < padStart; i++) cells.push(null);
+                      cells.push(...contribDays);
+                      while (cells.length % 7 !== 0) cells.push(null);
                     }
                     return cells.map((cell, i) =>
                       cell ? (
@@ -627,7 +548,7 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
                       ) : (
                         <div key={`pad-${i}`} className="github-heatmap-cell empty" />
                       ),
-                    )
+                    );
                   })()}
                 </div>
                 <div className="github-heatmap-legend">
@@ -642,14 +563,12 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
               </div>
             </div>
             <div className="github-repos">
-              {featured.map((repo) => (
+              {featured.map(repo => (
                 <article key={repo.name}>
                   <div>
                     <p>{repo.language || "Repository"}</p>
                     <h3>{repo.name}</h3>
-                    <span>
-                      {repo.description || content.repositoryFallback}
-                    </span>
+                    <span>{repo.description || content.repositoryFallback}</span>
                   </div>
                   <div className="repo-meta">
                     <span>★ {repo.stargazers_count}</span>
@@ -673,7 +592,7 @@ function GitHubLive({ settings }: { settings: PortfolioSettings }) {
         )}
       </Reveal>
     </section>
-  )
+  );
 }
 
 function Projects({ settings }: { settings: PortfolioSettings }) {
@@ -683,14 +602,14 @@ function Projects({ settings }: { settings: PortfolioSettings }) {
         <SectionTitle heading={settings.projects.heading} />
       </Reveal>
       <div className="projects-grid">
-        {settings.projects.items.map((project) => (
+        {settings.projects.items.map(project => (
           <Reveal key={project._key}>
             <ProjectCard project={project} />
           </Reveal>
         ))}
       </div>
     </section>
-  )
+  );
 }
 function Experience({ settings }: { settings: PortfolioSettings }) {
   return (
@@ -705,14 +624,14 @@ function Experience({ settings }: { settings: PortfolioSettings }) {
             <h3>{settings.experience.positionTitle}</h3>
           </div>
           <ul>
-            {settings.experience.highlights.map((item) => (
+            {settings.experience.highlights.map(item => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </article>
       </Reveal>
     </section>
-  )
+  );
 }
 function Contact({ settings }: { settings: PortfolioSettings }) {
   return (
@@ -733,25 +652,18 @@ function Contact({ settings }: { settings: PortfolioSettings }) {
             <p>{settings.contact.description}</p>
           </div>
           <div className="contact-actions">
-            <a
-              className="button primary"
-              href={settings.email ? `mailto:${settings.email}` : "#"}
-            >
+            <a className="button primary" href={settings.email ? `mailto:${settings.email}` : "#"}>
               {settings.contact.actionLabel} <Icon name="arrow" />
             </a>
             <p>
-              <Icon name="mail" />{" "}
-              <span>
-                {settings.email || settings.contact.missingEmailLabel}
-              </span>
+              <Icon name="mail" /> <span>{settings.email || settings.contact.missingEmailLabel}</span>
             </p>
             <a href={settings.github} target="_blank" rel="noreferrer">
               <Icon name="github" /> {settings.github.replace("https://", "")}
             </a>
             {settings.linkedin ? (
               <a href={settings.linkedin} target="_blank" rel="noreferrer">
-                <Icon name="linkedin" />{" "}
-                {settings.linkedin.replace("https://", "")}
+                <Icon name="linkedin" /> {settings.linkedin.replace("https://", "")}
               </a>
             ) : (
               <p className="placeholder">
@@ -762,41 +674,30 @@ function Contact({ settings }: { settings: PortfolioSettings }) {
         </div>
       </Reveal>
     </section>
-  )
+  );
 }
 function Footer({ settings }: { settings: PortfolioSettings }) {
   return (
     <footer className="footer shell">
       <strong>{settings.name}</strong>
       <p>{settings.footer.tagline}</p>
-      <a
-        href={settings.github}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="GitHub"
-      >
+      <a href={settings.github} target="_blank" rel="noreferrer" aria-label="GitHub">
         <Icon name="github" />
       </a>
       <small>{settings.footer.copyright}</small>
     </footer>
-  )
+  );
 }
 export function PortfolioPage({ settings }: { settings: PortfolioSettings }) {
-  const [dark, setDark] = useState(true)
+  const [dark, setDark] = useState(true);
   useEffect(() => {
     const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach(
-          (entry) =>
-            entry.isIntersecting && entry.target.classList.add("is-visible"),
-        ),
+      entries => entries.forEach(entry => entry.isIntersecting && entry.target.classList.add("is-visible")),
       { threshold: 0.1 },
-    )
-    document
-      .querySelectorAll(".reveal")
-      .forEach((item) => observer.observe(item))
-    return () => observer.disconnect()
-  }, [])
+    );
+    document.querySelectorAll(".reveal").forEach(item => observer.observe(item));
+    return () => observer.disconnect();
+  }, []);
   return (
     <main className={dark ? "site dark" : "site"}>
       <ReactBitsBackground dark={dark} />
@@ -810,7 +711,7 @@ export function PortfolioPage({ settings }: { settings: PortfolioSettings }) {
       <Contact settings={settings} />
       <Footer settings={settings} />
     </main>
-  )
+  );
 }
 
-export default PortfolioPage
+export default PortfolioPage;
